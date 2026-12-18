@@ -1,2 +1,2 @@
-﻿All checks passed!
+All checks passed!
 4 files already formatted

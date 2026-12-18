@@ -1,4 +1,4 @@
-﻿Run started:2026-12-18 17:16:49.255761
+Run started:2026-12-18 17:16:49.255761
 
 Test results:
 >> Issue: [B307:blacklist] Use of possibly insecure function - consider using safer ast.literal_eval.
