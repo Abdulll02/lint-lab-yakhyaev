@@ -1,0 +1,51 @@
+name: Lint & Static Analysis
+
+on:
+  push:
+    branches: [ main, master, "feature/*" ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Ruff (lint + format check)
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Mypy (type check)
+        run: mypy src
+
+      - name: Bandit (security)
+        run: bandit -r src -ll
+
+      - name: Pytest (sanity)
+        run: pytest -q
+
+      - name: Ruff SARIF report
+        if: always()
+        run: |
+          mkdir -p reports
+          ruff check . --output-format sarif > reports/ruff.sarif || true
+
+      - name: Upload SARIF report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sarif-report
+          path: reports/ruff.sarif
